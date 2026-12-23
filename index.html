@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+    <body>
+        <canvas id="pitch" width="1050" height="680"></canvas>
+        <script>
+        const canvas = document.getElementById("pitch");
+        const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "green";
+      ctx.fillRect(0, 0, 1050, 680);
+
+      ctx.strokeStyle = "white";
+      ctx.beginPath();
+      ctx.moveTo(525, 0)
+      ctx.lineTo(525, 680)
+      ctx.stroke();
+
+
+        </script>
+    </body>
+</html>
