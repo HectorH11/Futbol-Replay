@@ -1,0 +1,3 @@
+# The original match files are too big for GitHub. scripts/download_match.py gets them again.
+raw/
+__pycache__/
