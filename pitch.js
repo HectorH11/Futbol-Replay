@@ -1,4 +1,3 @@
-// Pitch measurements are in meters. SCALE turns them into pixels.
 const SCALE = 10;
 const PITCH_LENGTH = 105;
 const PITCH_WIDTH = 68;

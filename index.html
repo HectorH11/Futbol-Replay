@@ -2,18 +2,120 @@
 <html>
     <body>
         <canvas id="pitch" width="1050" height="680"></canvas>
+        <div>
+            <button id="play">Pause</button>
+            <input id="slider" type="range" min="0" value="0" style="width: 750px" aria-label="Match time">
+            <span id="clock"></span>
+        </div>
         <script src="pitch.js"></script>
         <script src="match-data.js"></script>
         <script src="players.js"></script>
         <script>
         const canvas = document.getElementById("pitch");
         const ctx = canvas.getContext("2d");
+        const playButton = document.getElementById("play");
+        const slider = document.getElementById("slider");
+        const clock = document.getElementById("clock");
 
-        drawPitch(ctx);
+        const lastFrame = MATCH.frames.length - 1;
+        slider.max = lastFrame;
 
-       const players = MATCH.frames[0].players;
-       drawTeam(ctx , playersOnTeam(players, "home"), MATCH.home.color);
-       drawTeam(ctx , playersOnTeam(players, "away"), MATCH.away.color);
+        function drawFrame(number) {
+            const index = Math.floor(number);
+            const amount = number - index;
+            const frame = MATCH.frames[index];
+            const next = frameAfter(index);
+            const players = movePlayers(frame.players, next.players, amount);
+
+            drawPitch(ctx);
+            drawTeam(ctx, playersOnTeam(players, "home"), MATCH.home.color);
+            drawTeam(ctx, playersOnTeam(players, "away"), MATCH.away.color);
+            drawBall(ctx, between(frame.ball[0], next.ball[0], amount), between(frame.ball[1], next.ball[1], amount));
+            slider.value = index;
+            clock.textContent = clockText(frame);
+        }
+
+        function frameAfter(index) {
+            const frame = MATCH.frames[index];
+            const next = MATCH.frames[index + 1];
+            if (next === undefined || next.period !== frame.period) {
+                return frame;
+            }
+            return next;
+        }
+
+        function movePlayers(players, nextPlayers, amount) {
+            const moved = [];
+            for (const player of players) {
+                const next = nextPlayers.find(other => other[0] === player[0]);
+                if (next === undefined) {
+                    moved.push(player);
+                } else {
+                    moved.push([player[0], between(player[1], next[1], amount), between(player[2], next[2], amount)]);
+                }
+            }
+            return moved;
+        }
+
+        function drawBall(ctx, x, y) {
+            ctx.fillStyle = "yellow";
+            ctx.beginPath();
+            ctx.arc(toScreenX(x), toScreenY(y), 6, 0, 2 * Math.PI);
+            ctx.fill();
+        }
+
+        function minutesAndSeconds(total) {
+            const minutes = Math.floor(total / 60);
+            const seconds = Math.floor(total % 60);
+            return minutes + ":" + String(seconds).padStart(2, "0");
+        }
+
+        function clockText(frame) {
+            const half = frame.period === 1 ? "1st half " : "2nd half ";
+            const halfEnd = frame.period * 45 * 60;
+            if (frame.seconds > halfEnd) {
+                return half + minutesAndSeconds(halfEnd) + " +" + minutesAndSeconds(frame.seconds - halfEnd);
+            }
+            return half + minutesAndSeconds(frame.seconds);
+        }
+
+        let current = 0;
+        let playing = true;
+        let lastTime = 0;
+
+        function nextFrame(time) {
+            const passed = Math.min((time - lastTime) / 1000, 0.1);
+            lastTime = time;
+            if (playing) {
+                current = Math.min(current + passed * MATCH.framesPerSecond, lastFrame);
+                drawFrame(current);
+                if (current === lastFrame) {
+                    setPlaying(false);
+                }
+            }
+            requestAnimationFrame(nextFrame);
+        }
+
+        function setPlaying(value) {
+            playing = value;
+            playButton.textContent = playing ? "Pause" : "Play";
+        }
+
+        playButton.addEventListener("click", function () {
+            if (!playing && current === lastFrame) {
+                current = 0;
+            }
+            setPlaying(!playing);
+        });
+
+        slider.addEventListener("input", function () {
+            current = Number(slider.value);
+            drawFrame(current);
+        });
+
+        drawFrame(current);
+        requestAnimationFrame(nextFrame);
+
         </script>
     </body>
 </html>

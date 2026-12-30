@@ -32,3 +32,7 @@ function playersOnTeam(players, team){
   }
   return kept;
 }
+
+function between(start, end, amount) {
+  return start + (end - start) * amount;
+}

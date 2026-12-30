@@ -1,8 +1,3 @@
-"""Turns the raw Köln-Bayern files into match-data.js for the web page.
-
-python scripts/prepare_match.py  (after download_match.py)
-"""
-
 import json
 import math
 import xml.etree.ElementTree as ET
@@ -14,14 +9,12 @@ RAW_FOLDER = PROJECT / "raw"
 OUTPUT = PROJECT / "match-data.js"
 
 RAW_FRAMES_PER_SECOND = 25
-KEEP_EVERY = 10  # 25 fps is more than we need, this leaves 2.5
+KEEP_EVERY = 10
 
-# period, first frame number, match clock at kickoff in seconds
 HALVES = {"firstHalf": (1, 10_000, 0), "secondHalf": (2, 100_000, 45 * 60)}
 
 
 def thin_frames(frames):
-    """Keep every 10th frame."""
     kept = []
     for frame in frames:
         if frame["frame"] % KEEP_EVERY == 0:
@@ -34,7 +27,7 @@ def read_match_info(path):
     home_score, away_score = info.find("General").get("Result").split(":")
     match = {}
     players = []
-    player_index = {}  # DFL player id -> position in players
+    player_index = {}
     for team in info.find("Teams"):
         side = "home" if team.get("Role") == "home" else "away"
         match[side] = {
@@ -58,10 +51,6 @@ def read_match_info(path):
 
 
 def read_tracks(path, player_index):
-    """The XML goes player by player, so collect each one's x and y first.
-
-    Returns the tracks, plus who had the ball in each frame.
-    """
     tracks = {half: {} for half in HALVES}
     ball_info = {half: [] for half in HALVES}
     for _, element in ET.iterparse(path):
@@ -70,12 +59,11 @@ def read_tracks(path, player_index):
         half = element.get("GameSection")
         is_ball = element.get("TeamId") == "BALL"
         who = "ball" if is_ball else player_index.get(element.get("PersonId"))
-        if half in HALVES and who is not None:  # skips the referees
+        if half in HALVES and who is not None:
             first_frame = HALVES[half][1]
             xs, ys = tracks[half].setdefault(who, (array("f"), array("f")))
             for frame in element:
                 place = int(frame.get("N")) - first_frame
-                # subs have no position until they come on
                 while len(xs) <= place:
                     xs.append(math.nan)
                     ys.append(math.nan)
@@ -86,18 +74,16 @@ def read_tracks(path, player_index):
                 if is_ball:
                     team = {"1": "home", "2": "away"}.get(frame.get("BallPossession"))
                     ball_info[half][place] = (team, frame.get("BallStatus") == "1")
-        element.clear()  # the file is 419 MB, don't keep it all in memory
+        element.clear()
     return tracks, ball_info
 
 
 def read_frames(tracks, ball_info):
-    """Regroup the tracks by moment instead of by player."""
-
     def position(who, place):
         xs, ys = tracks[half].get(who, ((), ()))
         if place >= len(xs) or math.isnan(xs[place]):
             return None
-        return [round(xs[place], 1), round(ys[place], 1)]  # rounded to 10 cm
+        return [round(xs[place], 1), round(ys[place], 1)]
 
     for half, (period, first_frame, clock_start) in HALVES.items():
         on_pitch = sorted(who for who in tracks[half] if who != "ball")
@@ -110,7 +96,6 @@ def read_frames(tracks, ball_info):
                 "ball": position("ball", place),
                 "possession": possession,
                 "inPlay": in_play,
-                # [index in players, x, y]
                 "players": [[who, *spot] for who, spot in spots if spot],
             }
 
@@ -122,7 +107,6 @@ def main():
     match["framesPerSecond"] = RAW_FRAMES_PER_SECOND / KEEP_EVERY
     match["frames"] = thin_frames(read_frames(tracks, ball_info))
 
-    # a .js file loads when you double-click index.html, a .json file wouldn't
     text = json.dumps(match, separators=(",", ":"))
     OUTPUT.write_text("const MATCH = " + text + ";\n", encoding="utf-8")
     print(f"Saved {OUTPUT.name}: {len(match['frames'])} frames, {OUTPUT.stat().st_size / 1_000_000:.1f} MB")
