@@ -1,5 +1,5 @@
-// Draws the soccer pitch. All sizes are in meters, then multiplied by SCALE to get pixels.
-const SCALE = 10; // 1 meter = 10 pixels
+// Pitch measurements are in meters. SCALE turns them into pixels.
+const SCALE = 10;
 const PITCH_LENGTH = 105;
 const PITCH_WIDTH = 68;
 
@@ -30,7 +30,6 @@ function drawPitch(ctx) {
   const middleX = PITCH_LENGTH / 2;
   const middleY = PITCH_WIDTH / 2;
 
-  // Grass
   ctx.fillStyle = "green";
   ctx.fillRect(0, 0, PITCH_LENGTH * SCALE, PITCH_WIDTH * SCALE);
 

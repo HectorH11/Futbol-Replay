@@ -1,18 +1,22 @@
-"""Downloads one match from SkillCorner's open data into the raw/ folder.
+"""Gets the Köln 1-2 Bayern match (27 May 2023) and puts it in raw/.
 
-Run it from the project folder:  python scripts/download_match.py
-Data: https://github.com/SkillCorner/opendata (MIT license, credit SkillCorner)
+python scripts/download_match.py
+
+Data: Bassek et al. (2025), CC BY 4.0, https://doi.org/10.6084/m9.figshare.28196177
+Downloaded from PySport's copy on Hugging Face.
 """
 
 from pathlib import Path
 from urllib.request import urlopen
 
-MATCH_ID = 1996435  # Sydney FC 4-1 Adelaide United, 1 February 2025
 RAW_FOLDER = Path(__file__).parent.parent / "raw"
+BASE_URL = "https://huggingface.co/datasets/pysport/idsse-data/resolve/main"
 
-DETAILS_URL = "https://raw.githubusercontent.com/SkillCorner/opendata/master/data/matches"
-# Big files are stored separately by GitHub, so the tracking file has a different address.
-TRACKING_URL = "https://media.githubusercontent.com/media/SkillCorner/opendata/master/data/matches"
+# J03WMX is the id of the Köln-Bayern match
+FILES = {
+    "match_info.xml": "DFL_02_01_matchinformation_DFL-COM-000001_DFL-MAT-J03WMX.xml",
+    "positions.xml": "DFL_04_03_positions_raw_observed_DFL-COM-000001_DFL-MAT-J03WMX.xml",
+}
 
 
 def download(url, path):
@@ -29,13 +33,13 @@ def download(url, path):
             done += len(chunk)
             if size:
                 print(f"  {done / size:.0%}", end="\r")
-    unfinished.replace(path)  # only use the real name once the whole file is here
+    if size and done != size:
+        raise SystemExit("The download was cut off. Run the script again.")
+    unfinished.replace(path)  # a half-finished download never gets called .xml
     print(f"  Saved {path.name} ({done / 1_000_000:.1f} MB)")
 
 
 if __name__ == "__main__":
     RAW_FOLDER.mkdir(exist_ok=True)
-    details = f"{MATCH_ID}_match.json"
-    tracking = f"{MATCH_ID}_tracking_extrapolated.jsonl"
-    download(f"{DETAILS_URL}/{MATCH_ID}/{details}", RAW_FOLDER / details)
-    download(f"{TRACKING_URL}/{MATCH_ID}/{tracking}", RAW_FOLDER / tracking)
+    for short_name, long_name in FILES.items():
+        download(f"{BASE_URL}/{long_name}", RAW_FOLDER / short_name)

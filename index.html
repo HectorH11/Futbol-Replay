@@ -3,13 +3,17 @@
     <body>
         <canvas id="pitch" width="1050" height="680"></canvas>
         <script src="pitch.js"></script>
+        <script src="match-data.js"></script>
         <script src="players.js"></script>
         <script>
         const canvas = document.getElementById("pitch");
         const ctx = canvas.getContext("2d");
 
         drawPitch(ctx);
-        drawPlayer(ctx, 20, 10, "red");
+
+       const players = MATCH.frames[0].players;
+       drawTeam(ctx , playersOnTeam(players, "home"), MATCH.home.color);
+       drawTeam(ctx , playersOnTeam(players, "away"), MATCH.away.color);
         </script>
     </body>
 </html>
