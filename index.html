@@ -1,24 +1,80 @@
 <!DOCTYPE html>
 <html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Futbol Replay</title>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@500;600;700;800&display=swap">
+        <link rel="stylesheet" href="style.css">
+    </head>
     <body>
-        <canvas id="pitch" width="1050" height="680"></canvas>
-        <div>
-            <button id="play">Pause</button>
-            <input id="slider" type="range" min="0" value="0" style="width: 750px" aria-label="Match time">
-            <span id="clock"></span>
+        <div class="replay">
+            <canvas id="pitch" width="2560" height="1440"></canvas>
+
+            <div class="scoreboard">
+                <div class="team home">
+                    <svg class="badge" viewBox="0 0 34 40" aria-hidden="true">
+                        <path d="M2 2h30v20c0 8-7 13-15 16C9 35 2 30 2 22z" fill="#be132d"/>
+                        <path d="M2 2h30v7H2z" fill="#7d0b1d"/>
+                        <path d="M2 2h30v20c0 8-7 13-15 16C9 35 2 30 2 22z" fill="none" stroke="white" stroke-width="2"/>
+                        <text x="17" y="27">K</text>
+                    </svg>
+                    Köln
+                </div>
+                <div class="score" id="home-score">0</div>
+                <div class="score" id="away-score">0</div>
+                <div class="team away">
+                    Bayern
+                    <svg class="badge" viewBox="0 0 34 40" aria-hidden="true">
+                        <path d="M2 30L32 6v8L8 34z" fill="#d22630"/>
+                        <path d="M2 2h30v20c0 8-7 13-15 16C9 35 2 30 2 22z" fill="none" stroke="white" stroke-width="2"/>
+                        <text x="17" y="27">B</text>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button id="play" aria-label="Pause">
+                    <svg class="pause-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2h4v16H4zM12 2h4v16h-4z" fill="currentColor"/></svg>
+                    <svg class="play-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 1.5v17L18 10z" fill="currentColor"/></svg>
+                </button>
+                <div class="time">
+                    <div id="clock"></div>
+                    <div id="half"></div>
+                </div>
+                <div class="timeline">
+                    <div class="marks" id="marks"></div>
+                    <input id="slider" type="range" min="0" value="0" aria-label="Match time">
+                </div>
+            </div>
         </div>
+        <script src="camera.js"></script>
         <script src="pitch.js"></script>
         <script src="match-data.js"></script>
         <script src="players.js"></script>
+        <script src="figures.js"></script>
+        <script src="goals.js"></script>
         <script>
         const canvas = document.getElementById("pitch");
         const ctx = canvas.getContext("2d");
         const playButton = document.getElementById("play");
         const slider = document.getElementById("slider");
         const clock = document.getElementById("clock");
+        const half = document.getElementById("half");
+        const homeScore = document.getElementById("home-score");
+        const awayScore = document.getElementById("away-score");
+
+        const stadium = document.createElement("canvas");
+        stadium.width = canvas.width;
+        stadium.height = canvas.height;
+        const stadiumCtx = stadium.getContext("2d");
+        stadiumCtx.scale(2, 2);
+        drawPitch(stadiumCtx);
+        ctx.scale(2, 2);
 
         const lastFrame = MATCH.frames.length - 1;
         slider.max = lastFrame;
+        addTimelineMarks(document.getElementById("marks"), lastFrame);
 
         function drawFrame(number) {
             const index = Math.floor(number);
@@ -27,12 +83,16 @@
             const next = frameAfter(index);
             const players = movePlayers(frame.players, next.players, amount);
 
-            drawPitch(ctx);
-            drawTeam(ctx, playersOnTeam(players, "home"), MATCH.home.color);
-            drawTeam(ctx, playersOnTeam(players, "away"), MATCH.away.color);
-            drawBall(ctx, between(frame.ball[0], next.ball[0], amount), between(frame.ball[1], next.ball[1], amount));
+            const ball = [between(frame.ball[0], next.ball[0], amount), between(frame.ball[1], next.ball[1], amount)];
+
+            ctx.drawImage(stadium, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+            drawEveryone(ctx, players, ball);
+
             slider.value = index;
             clock.textContent = clockText(frame);
+            half.textContent = frame.period === 1 ? "1st half" : "2nd half";
+            homeScore.textContent = scoreAt(index, "home");
+            awayScore.textContent = scoreAt(index, "away");
         }
 
         function frameAfter(index) {
@@ -57,13 +117,6 @@
             return moved;
         }
 
-        function drawBall(ctx, x, y) {
-            ctx.fillStyle = "yellow";
-            ctx.beginPath();
-            ctx.arc(toScreenX(x), toScreenY(y), 6, 0, 2 * Math.PI);
-            ctx.fill();
-        }
-
         function minutesAndSeconds(total) {
             const minutes = Math.floor(total / 60);
             const seconds = Math.floor(total % 60);
@@ -71,12 +124,11 @@
         }
 
         function clockText(frame) {
-            const half = frame.period === 1 ? "1st half " : "2nd half ";
             const halfEnd = frame.period * 45 * 60;
             if (frame.seconds > halfEnd) {
-                return half + minutesAndSeconds(halfEnd) + " +" + minutesAndSeconds(frame.seconds - halfEnd);
+                return minutesAndSeconds(halfEnd) + " +" + minutesAndSeconds(frame.seconds - halfEnd);
             }
-            return half + minutesAndSeconds(frame.seconds);
+            return minutesAndSeconds(frame.seconds);
         }
 
         let current = 0;
@@ -98,7 +150,8 @@
 
         function setPlaying(value) {
             playing = value;
-            playButton.textContent = playing ? "Pause" : "Play";
+            playButton.classList.toggle("paused", !playing);
+            playButton.setAttribute("aria-label", playing ? "Pause" : "Play");
         }
 
         playButton.addEventListener("click", function () {

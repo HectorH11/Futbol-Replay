@@ -1,0 +1,262 @@
+body {
+  margin: 0;
+  background: #2f5a26;
+  color: white;
+  font-family: "Sofia Sans Condensed", "Arial Narrow", sans-serif;
+}
+
+.replay {
+  position: relative;
+  max-width: calc((100vh - 100px) * 16 / 9);
+  min-width: 320px;
+  margin: 0 auto;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+}
+
+.scoreboard {
+  position: absolute;
+  top: 28px;
+  left: 32px;
+  display: flex;
+  height: 56px;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.team {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.team.home {
+  padding: 0 16px 0 10px;
+  background: #f4f5f0;
+  color: #15181a;
+}
+
+.team.away {
+  padding: 0 10px 0 16px;
+  background: #25282a;
+}
+
+.badge {
+  width: 34px;
+  height: 40px;
+}
+
+.badge text {
+  font-size: 22px;
+  font-weight: 800;
+  text-anchor: middle;
+  fill: white;
+}
+
+.score {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  background: #be132d;
+  font-size: 36px;
+  font-weight: 800;
+}
+
+.score + .score {
+  border-left: 2px solid #f4f5f0;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 14px 32px 22px;
+}
+
+#play {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: white;
+  color: #1d3d18;
+  cursor: pointer;
+}
+
+#play svg {
+  display: block;
+  margin: auto;
+  width: 20px;
+  height: 20px;
+}
+
+#play .play-icon,
+#play.paused .pause-icon {
+  display: none;
+}
+
+#play.paused .play-icon {
+  display: block;
+}
+
+.time {
+  flex: none;
+  width: 184px;
+}
+
+#clock {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+#half {
+  margin-top: 4px;
+  font-size: 16px;
+}
+
+.timeline {
+  position: relative;
+  flex: 1;
+  height: 44px;
+  margin-top: 14px;
+}
+
+.marks {
+  position: absolute;
+  inset: 0 3px;
+}
+
+.marks::before {
+  content: "";
+  position: absolute;
+  top: 20px;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: #86a97c;
+}
+
+.half-time {
+  position: absolute;
+  top: 14px;
+  width: 2px;
+  height: 16px;
+  background: white;
+}
+
+.goal {
+  position: absolute;
+  top: 16px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  box-sizing: border-box;
+  border: 2px solid white;
+  border-radius: 50%;
+}
+
+.goal.home {
+  background: #f4f5f0;
+}
+
+.goal.away {
+  background: #15181a;
+}
+
+.goal-label {
+  position: absolute;
+  top: -14px;
+  transform: translateX(-50%);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+#slider {
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+}
+
+#slider::-webkit-slider-runnable-track {
+  height: 44px;
+  background: none;
+}
+
+#slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 6px;
+  height: 34px;
+  margin-top: 5px;
+  border-radius: 3px;
+  background: white;
+}
+
+#slider::-moz-range-thumb {
+  width: 6px;
+  height: 34px;
+  border: 0;
+  border-radius: 3px;
+  background: white;
+}
+
+#slider:focus-visible,
+#play:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .scoreboard {
+    top: 8px;
+    left: 8px;
+    height: 32px;
+    font-size: 15px;
+  }
+
+  .badge {
+    width: 20px;
+    height: 24px;
+  }
+
+  .team {
+    gap: 6px;
+  }
+
+  .score {
+    width: 28px;
+    font-size: 20px;
+  }
+
+  .controls {
+    gap: 12px;
+    padding: 12px 16px 18px;
+  }
+
+  .goal-label {
+    display: none;
+  }
+
+  .time {
+    width: 122px;
+  }
+
+  #clock {
+    font-size: 24px;
+  }
+}
