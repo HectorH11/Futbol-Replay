@@ -1,3 +1,4 @@
+const MATCH = { players: [{ team: "home" }, { team: "away" }, { team: "home" }] };
 const results = document.getElementById("results");
 let failed = 0;
 
@@ -34,5 +35,12 @@ check("width is the biggest y minus the smallest", teamWidth(triangle), 9);
 const cross = [[0, 3, 4], [1, -3, -4], [2, 6, 8], [3, -6, -8]];
 check("spread is the average distance from the center", teamSpread(cross), 7.5);
 check("one player alone has no spread", teamSpread([[0, 12, 7]]), 0);
+
+const threePlayers = [[0, 3, 4], [1, 0, 2], [2, 6, 8]];
+const fourSpots = [[0, 0], [0, 1], [-5, 2], [6, 7]];
+check("a spot near the away player belongs to away", teamAt(threePlayers, [0, 0]), "away");
+check("a spot near a home player belongs to home", teamAt(threePlayers, [6, 7]), "home");
+check("away controls 3 of 4 spots", spaceShare(threePlayers, fourSpots, "away"), 75);
+check("home controls 1 of 4 spots", spaceShare(threePlayers, fourSpots, "home"), 25);
 
 document.getElementById("summary").textContent = failed === 0 ? "All " + results.children.length + " tests passed" : failed + " of " + results.children.length + " tests failed";

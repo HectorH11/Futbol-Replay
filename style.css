@@ -90,58 +90,67 @@ canvas {
   color: #ffe14a;
 }
 
-.shape {
+.stats {
   position: absolute;
   top: 28px;
   right: 32px;
   box-sizing: border-box;
-  width: 340px;
-  padding: 10px 14px 12px;
+  width: 400px;
+  padding: 8px 14px 10px;
   background: #15181a;
   font-size: 21px;
   line-height: 1.3;
 }
 
-.shape table {
+.toggles {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.toggles span {
+  margin-right: auto;
+}
+
+.toggles button {
+  padding: 4px 14px;
+  border: 0;
+  border-radius: 4px;
+  background: #3b4245;
+  color: white;
+  font: 600 17px/1.3 "Sofia Sans Condensed", "Arial Narrow", sans-serif;
+  cursor: pointer;
+}
+
+.toggles button[aria-pressed="true"] {
+  background: #f4f5f0;
+  color: #15181a;
+}
+
+.stats table {
   width: 100%;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
 
-.shape caption {
-  padding-bottom: 6px;
-  font-weight: 700;
-  text-align: left;
-}
-
-.shape th,
-.shape td {
-  width: 24%;
+.stats th,
+.stats td {
+  width: 19%;
   padding: 0;
   font-weight: 600;
   text-align: right;
 }
 
-.shape th[scope="col"] {
+.stats th[scope="col"] {
   color: #b9c4b5;
   font-size: 16px;
 }
 
-.shape th[scope="row"] {
+.stats th[scope="row"] {
+  width: 24%;
   text-align: left;
-}
-
-#shape-button {
-  position: absolute;
-  top: 8px;
-  right: 10px;
-  padding: 4px 10px;
-  border: 0;
-  border-radius: 4px;
-  background: #f4f5f0;
-  color: #15181a;
-  font: 600 16px/1.3 "Sofia Sans Condensed", "Arial Narrow", sans-serif;
-  cursor: pointer;
 }
 
 .controls {
@@ -290,13 +299,13 @@ canvas {
 }
 
 #slider:focus-visible,
-#shape-button:focus-visible,
+.toggles button:focus-visible,
 #play:focus-visible {
   outline: 3px solid white;
   outline-offset: 3px;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 860px) {
   .scoreboard {
     top: 8px;
     left: 8px;
@@ -304,7 +313,7 @@ canvas {
     font-size: 15px;
   }
 
-  .shape {
+  .stats {
     position: relative;
     top: 0;
     right: 0;
