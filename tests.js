@@ -69,3 +69,18 @@ const oneLoss = [{ start: 100, team: "home", seconds: 1.2 }];
 check("a ball loss waits 5 seconds before it counts", [timesSoFar(oneLoss, "home", 112, 2.5), timesSoFar(oneLoss, "home", 113, 2.5)], [[], [1.2]]);
 check("no ball losses yet shows a dash", pressingText([]), "–");
 check("few ball losses show a count", pressingText([1.2, 8, 4.4]), "2 of 3");
+
+check("x of -45.5 is in column 1", squareAt(-45.5, -52.5, 5), 1);
+check("the center spot is in column 10", squareAt(0, -52.5, 5), 10);
+check("the left edge is in column 0", squareAt(-52.5, -52.5, 5), 0);
+
+const oneVisit = countVisits([[-45.5, -30]], emptyGrid());
+check("a visit to (-45.5, -30) lands in row 0, column 1", oneVisit[0][1], 1);
+check("one visit is counted only once", oneVisit.flat().reduce((total, visits) => total + visits), 1);
+check("x picks the column and y picks the row", countVisits([[50, 0]], emptyGrid())[6][20], 1);
+check("two visits to one square give 2", countVisits([[-45.5, -30], [-46, -31]], emptyGrid())[0][1], 2);
+
+const places = [{ number: 0, period: 1, x: 10, y: 5 }, { number: 1, period: 1, x: 52.5, y: 0 }, { number: 2, period: 2, x: -20, y: 3 }];
+check("a spot on the far edge is left out", spotsSoFar(places, 1, 1), [[10, 5]]);
+check("the other half is turned around", spotsSoFar([places[0], places[2]], 2, 2), [[-10, -5], [-20, 3]]);
+check("spots after the moment being viewed don't count", spotsSoFar(places, 0, 1), [[10, 5]]);

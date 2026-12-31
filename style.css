@@ -144,7 +144,8 @@ canvas {
   margin-right: auto;
 }
 
-.toggles button {
+.toggles button,
+#heatmap-off {
   padding: 4px 14px;
   border: 0;
   border-radius: 4px;
@@ -181,6 +182,30 @@ canvas {
 .stats th[scope="row"] {
   width: 24%;
   text-align: left;
+}
+
+.heatmap {
+  position: absolute;
+  top: 165px;
+  right: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  box-sizing: border-box;
+  width: 400px;
+  min-height: 61px;
+  padding: 7px 14px 8px;
+  background: #15181a;
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.heatmap span {
+  display: block;
+  color: #b9c4b5;
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .controls {
@@ -330,14 +355,16 @@ canvas {
 
 #slider:focus-visible,
 .toggles button:focus-visible,
+#heatmap-off:focus-visible,
 #play:focus-visible {
   outline: 3px solid white;
   outline-offset: 3px;
 }
 
-@media (max-width: 1040px) {
+@media (max-width: 1120px) {
   .pressing,
-  .stats {
+  .stats,
+  .heatmap {
     position: static;
     width: auto;
     margin: 0 32px 12px;
@@ -346,7 +373,8 @@ canvas {
 
 @media (max-width: 760px) {
   .pressing,
-  .stats {
+  .stats,
+  .heatmap {
     margin: 0 16px 12px;
   }
 

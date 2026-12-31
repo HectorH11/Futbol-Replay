@@ -12,6 +12,10 @@ What it does right now:
 - Shows the score and the match clock, with every goal marked on the slider
 - Works out which player is on the ball
 - Counts how many opponents are within 5 meters of that player
+- Measures each team's shape: spread, length and width
+- Colors the pitch by the team that controls each part of it
+- Scores pressing: how often a team wins the ball back within 5 seconds
+- Shows a heatmap of where a player has been when I click on them
 
 I am using JavaScript, HTML, CSS and Python to complete this project.
 
