@@ -53,6 +53,11 @@
                 </div>
             </div>
 
+            <div class="pressing">
+                <h2>Ball won back within 5 seconds, so far</h2>
+                <div><span>Köln</span><strong id="home-pressing"></strong><span>Bayern</span><strong id="away-pressing"></strong></div>
+            </div>
+
             <div class="stats">
                 <div class="toggles">
                     <span>Show on pitch</span>
@@ -78,6 +83,8 @@
         <script src="shape-view.js"></script>
         <script src="space.js"></script>
         <script src="space-view.js"></script>
+        <script src="pressing.js"></script>
+        <script src="pressing-view.js"></script>
         <script>
         const canvas = document.getElementById("pitch");
         const ctx = canvas.getContext("2d");
@@ -101,6 +108,7 @@
         ctx.scale(2, 2);
 
         const lastFrame = MATCH.frames.length - 1;
+        const losses = findLosses(MATCH.frames);
         slider.max = lastFrame;
         addTimelineMarks(document.getElementById("marks"), lastFrame);
 
@@ -129,6 +137,7 @@
             showPressure(frame, carrier, players);
             showShape(players);
             showSpace(players);
+            showPressing(losses, index);
 
             slider.value = index;
             clock.textContent = clockText(frame);

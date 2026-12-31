@@ -43,4 +43,29 @@ check("a spot near a home player belongs to home", teamAt(threePlayers, [6, 7]),
 check("away controls 3 of 4 spots", spaceShare(threePlayers, fourSpots, "away"), 75);
 check("home controls 1 of 4 spots", spaceShare(threePlayers, fourSpots, "home"), 25);
 
+function makeFrame(seconds, possession, inPlay = true, period = 1) {
+  return { seconds: seconds, possession: possession, inPlay: inPlay, period: period };
+}
+
+function roundTo1(number) {
+  return Math.round(number * 10) / 10;
+}
+
+const wonBack = [makeFrame(9.6, "home"), makeFrame(10, "away"), makeFrame(10.4, "away"), makeFrame(10.8, "away"), makeFrame(11.2, "home")];
+const ballOut = [makeFrame(10, "away"), makeFrame(10.4, "away", false), makeFrame(10.8, "home")];
+const neverWonBack = [makeFrame(10, "away"), makeFrame(10.4, "away")];
+check("lost at 10.0 and won back at 11.2 takes 1.2 seconds", roundTo1(secondsToWinBack(wonBack, 1, "home")), 1.2);
+check("ball out first counts as not won back", secondsToWinBack(ballOut, 0, "home") === Infinity, true);
+check("never won back gives Infinity", secondsToWinBack(neverWonBack, 0, "home") === Infinity, true);
+check("2 of 4 balls won back in time is 50", pressingScore([1.2, 8, 4.4, Infinity]), 50);
+check("exactly 5 seconds still counts", pressingScore([5, 5.2]), 50);
+
+check("both ball losses are found, each for the right team", findLosses(wonBack).map(loss => [loss.start, loss.team]), [[1, "home"], [4, "away"]]);
+const acrossHalfTime = [makeFrame(2828, "home"), makeFrame(2700, "away", true, 2)];
+check("half time is not a ball loss", findLosses(acrossHalfTime), []);
+const oneLoss = [{ start: 100, team: "home", seconds: 1.2 }];
+check("a ball loss waits 5 seconds before it counts", [timesSoFar(oneLoss, "home", 112, 2.5), timesSoFar(oneLoss, "home", 113, 2.5)], [[], [1.2]]);
+check("no ball losses yet shows a dash", pressingText([]), "–");
+check("few ball losses show a count", pressingText([1.2, 8, 4.4]), "2 of 3");
+
 document.getElementById("summary").textContent = failed === 0 ? "All " + results.children.length + " tests passed" : failed + " of " + results.children.length + " tests failed";

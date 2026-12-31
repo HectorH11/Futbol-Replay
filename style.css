@@ -90,6 +90,36 @@ canvas {
   color: #ffe14a;
 }
 
+.pressing {
+  position: absolute;
+  top: 141px;
+  left: 32px;
+  box-sizing: border-box;
+  width: 351px;
+  padding: 7px 14px 8px;
+  background: #15181a;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.pressing h2 {
+  margin: 0 0 2px;
+  color: #b9c4b5;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.pressing div {
+  display: flex;
+  gap: 10px;
+}
+
+.pressing strong {
+  margin-right: auto;
+  font-variant-numeric: tabular-nums;
+}
+
 .stats {
   position: absolute;
   top: 28px;
@@ -305,20 +335,26 @@ canvas {
   outline-offset: 3px;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1040px) {
+  .pressing,
+  .stats {
+    position: static;
+    width: auto;
+    margin: 0 32px 12px;
+  }
+}
+
+@media (max-width: 760px) {
+  .pressing,
+  .stats {
+    margin: 0 16px 12px;
+  }
+
   .scoreboard {
     top: 8px;
     left: 8px;
     height: 32px;
     font-size: 15px;
-  }
-
-  .stats {
-    position: relative;
-    top: 0;
-    right: 0;
-    width: auto;
-    margin: 0 16px 16px;
   }
 
   .pressure {
