@@ -2,8 +2,8 @@ const SPACE_COLUMNS = 42;
 const SPACE_ROWS = 27;
 
 const SPACE_COLORS = {
-  home: "rgba(255, 255, 255, 0.34)",
-  away: "rgba(12, 16, 20, 0.44)"
+  home: "rgba(255, 255, 255, 0.5)",
+  away: "rgba(248, 70, 104, 0.62)"
 };
 
 function makeSpots() {
@@ -52,4 +52,5 @@ function showSpace(players) {
   const home = Math.round(spaceShare(players, SPOTS, "home"));
   document.getElementById("home-space").textContent = home + "%";
   document.getElementById("away-space").textContent = 100 - home + "%";
+  document.getElementById("space-bar").style.width = home + "%";
 }

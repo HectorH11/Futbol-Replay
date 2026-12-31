@@ -9,15 +9,21 @@ A web app I'm building from scratch to replay real soccer matches in the browser
 What it does right now:
 
 - Plays the whole match with smooth movement, play, pause and a time slider
-- Shows the score and the match clock, with every goal marked on the slider
+- Shows the score and the match clock, with every goal marked on the slider and announced when it goes in
 - Works out which player is on the ball
 - Counts how many opponents are within 5 meters of that player
-- Measures each team's shape: spread, length and width
-- Colors the pitch by the team that controls each part of it
-- Scores pressing: how often a team wins the ball back within 5 seconds
+- Draws each team's shape around its outfield players
+- Colors the pitch by the team that controls each part of it, white for Köln and red for Bayern
+- Gives each team a Pressure Score
 - Shows a heatmap of where a player has been when I click on them
 
+When players stand close together, their numbers move apart a little so you can read them. The foot of each marker stays on the player's real position.
+
 I am using JavaScript, HTML, CSS and Python to complete this project.
+
+## Pressure Score
+
+Every time a team loses the ball in open play, I check if it wins the ball back within 5 seconds. The score is the percent of those losses that it won back in time, from kickoff up to the minute on the clock. Over the whole match Köln won back 91 of 198 (46%) and Bayern 95 of 186 (51%).
 
 ## How to run it
 

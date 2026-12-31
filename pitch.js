@@ -110,14 +110,7 @@ function drawGoal(ctx, side) {
   drawPath(ctx, [[goalLine, -post], [goalLine, -post, crossbar], [goalLine, post, crossbar], [goalLine, post]]);
 }
 
-function drawPitch(ctx) {
-  ctx.fillStyle = "#2f5a26";
-  ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-
-  drawStand(ctx);
-  drawBoards(ctx);
-  drawGrass(ctx);
-
+function drawLines(ctx) {
   ctx.strokeStyle = "#f7faf2";
   ctx.lineJoin = "round";
   ctx.lineWidth = 2;
@@ -126,6 +119,16 @@ function drawPitch(ctx) {
   drawPath(ctx, arcPoints(0, 0, 9.15, 0, 2 * Math.PI));
   drawEnd(ctx, -1);
   drawEnd(ctx, 1);
+}
+
+function drawPitch(ctx) {
+  ctx.fillStyle = "#2f5a26";
+  ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+
+  drawStand(ctx);
+  drawBoards(ctx);
+  drawGrass(ctx);
+  drawLines(ctx);
   drawGoal(ctx, -1);
   drawGoal(ctx, 1);
 }

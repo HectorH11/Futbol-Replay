@@ -84,3 +84,31 @@ const places = [{ number: 0, period: 1, x: 10, y: 5 }, { number: 1, period: 1, x
 check("a spot on the far edge is left out", spotsSoFar(places, 1, 1), [[10, 5]]);
 check("the other half is turned around", spotsSoFar([places[0], places[2]], 2, 2), [[-10, -5], [-20, 3]]);
 check("spots after the moment being viewed don't count", spotsSoFar(places, 0, 1), [[10, 5]]);
+
+const corners = [[0, 0], [10, 0], [10, 6], [0, 6]];
+check("a player inside the team is not on the outline", teamOutline([[5, 3], ...corners]), corners);
+check("the order of the players doesn't matter", teamOutline([corners[2], [4, 2], corners[0], corners[3], corners[1]]), corners);
+check("a player on a straight edge adds no corner", teamOutline([...corners, [5, 0]]), corners);
+
+check("a goal is found when playback passes it", goalBetween(1173.9, 1174.02).scorer, "Coman");
+check("the same goal is not found again on the next step", goalBetween(1174.02, 1174.06) === undefined, true);
+check("a goal is not missed or repeated when a step lands on it", [goalBetween(1173.9, 1174).scorer, goalBetween(1174, 1174.1) === undefined], ["Coman", true]);
+
+const farBall = [0, 30];
+const farApart = [[0, -20, 0], [1, 20, 0]];
+const close = [[0, 0, 0], [1, 1.2, 0]];
+const discGap = markers => metersBetween(markers[0].discX, markers[0].discY, markers[1].discX, markers[1].discY);
+check("markers far apart stay where they are", placeMarkers(farApart, farBall).map(marker => marker.discX), farApart.map(makeMarker).map(marker => marker.discX));
+check("close markers move apart", discGap(placeMarkers(close, farBall)) > discGap(close.map(makeMarker)), true);
+check("the real positions never change", placeMarkers(close, farBall).map(marker => [marker.x, marker.y]), [[0, 0], [1.2, 0]]);
+const discBehindBall = makeMarker([0, 0, 0]);
+const ballOnDisc = [0, 4];
+const spot = ballOnScreen(ballOnDisc);
+const ballGap = marker => metersBetween(marker.discX, marker.discY, spot.x, spot.y);
+check("a marker moves off the ball", ballGap(placeMarkers([[0, 0, 0]], ballOnDisc)[0]) > ballGap(discBehindBall), true);
+
+const pushedApart = placeMarkers(close, farBall);
+const justBefore = close.map(makeMarker);
+const rounded = markers => markers.map(marker => marker.discX.toFixed(6));
+check("a jump on the slider shows the new markers right away", rounded(easeMarkers(pushedApart, justBefore, Infinity)), rounded(pushedApart));
+check("during playback a marker slides instead of jumping", discGap(easeMarkers(pushedApart, justBefore, 0.016)) < discGap(pushedApart), true);

@@ -26,6 +26,13 @@ function drawPressureZone(ctx, carrier) {
   drawPath(ctx, circle);
 }
 
+function opponentsText(count) {
+  if (count === 0) {
+    return "No opponent close";
+  }
+  return count === 1 ? "1 opponent close" : count + " opponents close";
+}
+
 function showPressure(frame, carrier, players) {
   const name = document.getElementById("carrier");
   const pressing = document.getElementById("pressing");
@@ -33,7 +40,7 @@ function showPressure(frame, carrier, players) {
   if (carrier !== null) {
     const count = pressureOn(carrier, players);
     name.textContent = MATCH.players[carrier[0]].name;
-    pressing.textContent = count === 0 ? "No pressure" : count + " pressing";
+    pressing.textContent = opponentsText(count);
   } else {
     name.textContent = frame.inPlay ? "No one on the ball" : "Ball out of play";
     pressing.textContent = "";

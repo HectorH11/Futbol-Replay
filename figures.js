@@ -1,10 +1,9 @@
-const DISC_HEIGHT = 1.9;
-const DISC_RADIUS = 1.55;
-
 const KITS = {
-  home: { face: "#f9f9f5", edge: "#a99e99", ring: "#be132d", number: "#b00f28", pole: "#9c8f8c" },
-  away: { face: "#2b2f31", edge: "#000000", ring: "#d9404a", number: "#ffffff", pole: "#0c0e0f" }
+  home: { face: "#f9f9f5", edge: "#8f8580", ring: "#be132d", number: "#b00f28", pole: "#f9f9f5" },
+  away: { face: "#2b2f31", edge: "#000000", ring: "#e0323f", number: "#ffffff", pole: "#15181a" }
 };
+
+const BALL_COLORS = ["#d8232f", "#1f5fc4", "#f28c1c", "#2b9a4a", "#f5c518"];
 
 function fillCircle(ctx, x, y, radius, color) {
   ctx.fillStyle = color;
@@ -13,67 +12,84 @@ function fillCircle(ctx, x, y, radius, color) {
   ctx.fill();
 }
 
-function drawShadow(ctx, x, y) {
-  const points = arcPoints(0, DISC_HEIGHT, DISC_RADIUS, 0, 2 * Math.PI);
-  const onGrass = points.map(([across, height]) => [x + across + height * 0.75, y - height * 0.6]);
-  fillShape(ctx, onGrass, "rgba(14, 38, 16, 0.4)");
+function drawFoot(ctx, marker) {
+  fillShape(ctx, arcPoints(marker.x + 0.5, marker.y - 0.35, 1, 0, 2 * Math.PI), "rgba(14, 38, 16, 0.45)");
 }
 
-function drawFigure(ctx, x, y, number, kit, hasBall) {
-  const screenX = cameraX(x, y, DISC_HEIGHT);
-  const screenY = cameraY(y, DISC_HEIGHT);
-  const radius = ZOOM * DISC_RADIUS / cameraDistance(y, DISC_HEIGHT);
-
-  if (hasBall) {
-    fillCircle(ctx, screenX, screenY, radius * 1.35, "#ffe14a");
-  }
+function drawFigure(ctx, marker, hasBall) {
+  const { number, team } = MATCH.players[marker.who];
+  const { discX, discY, radius } = marker;
+  const kit = KITS[team];
+  const footX = cameraX(marker.x, marker.y, 0);
+  const footY = cameraY(marker.y, 0);
 
   ctx.strokeStyle = kit.pole;
-  ctx.lineWidth = radius * 0.28;
-  drawPath(ctx, [[x, y, 0], [x, y, DISC_HEIGHT]]);
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(footX, footY);
+  ctx.lineTo(discX, discY);
+  ctx.stroke();
+  fillCircle(ctx, footX, footY, 2.6, kit.pole);
 
-  fillCircle(ctx, screenX + radius * 0.13, screenY + radius * 0.05, radius, kit.edge);
-  fillCircle(ctx, screenX, screenY, radius, kit.face);
+  fillCircle(ctx, discX, discY, radius + (hasBall ? 5 : 1.6), hasBall ? "#ffe14a" : "rgba(14, 38, 16, 0.7)");
+  fillCircle(ctx, discX, discY, radius, kit.edge);
+  fillCircle(ctx, discX, discY - radius * 0.06, radius * 0.95, kit.face);
 
   ctx.strokeStyle = kit.ring;
   ctx.lineWidth = radius * 0.14;
   ctx.beginPath();
-  ctx.arc(screenX, screenY, radius * 0.86, 0, 2 * Math.PI);
+  ctx.arc(discX, discY, radius * 0.84, 0, 2 * Math.PI);
   ctx.stroke();
 
   ctx.font = "800 " + radius * 1.12 + "px 'Sofia Sans Condensed', 'Arial Narrow', sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = kit.number;
-  ctx.fillText(number, screenX, screenY + radius * 0.06);
+  ctx.fillText(number, discX, discY + radius * 0.06);
 }
 
 function drawBall(ctx, x, y) {
-  const size = ZOOM * 0.72 / cameraDistance(y, 0.55);
-  fillCircle(ctx, cameraX(x + 0.6, y - 0.45, 0), cameraY(y - 0.45, 0), size * 0.9, "rgba(14, 38, 16, 0.5)");
-  fillCircle(ctx, cameraX(x, y, 0.55), cameraY(y, 0.55), size, "#ffe14a");
-  ctx.strokeStyle = "#15181a";
-  ctx.lineWidth = 1.2;
-  ctx.stroke();
+  const { x: screenX, y: screenY, size } = ballOnScreen([x, y]);
+
+  ctx.fillStyle = "rgba(14, 38, 16, 0.55)";
+  ctx.beginPath();
+  ctx.ellipse(screenX + size * 0.4, screenY + size * 0.85, size * 1.1, size * 0.5, 0, 0, 2 * Math.PI);
+  ctx.fill();
+
+  fillCircle(ctx, screenX, screenY, size + 1.8, "#15181a");
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(screenX, screenY, size, 0, 2 * Math.PI);
+  ctx.clip();
+  ctx.fillStyle = "white";
+  ctx.fill();
+  ctx.translate(screenX, screenY);
+  ctx.rotate((x - y) * 0.6);
+  drawPentagon(ctx, 0, 0, size * 0.4, "#15181a");
+  BALL_COLORS.forEach((color, i) => {
+    const angle = i * 2 * Math.PI / 5 - Math.PI / 2;
+    drawPentagon(ctx, Math.cos(angle) * size * 0.95, Math.sin(angle) * size * 0.95, size * 0.4, color);
+  });
+  ctx.restore();
 }
 
-function drawEveryone(ctx, players, ball, carrier) {
-  for (const player of players) {
-    drawShadow(ctx, player[1], player[2]);
+function drawPentagon(ctx, x, y, size, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  for (let i = 0; i < 5; i++) {
+    const angle = i * 2 * Math.PI / 5 - Math.PI / 2;
+    ctx.lineTo(x + Math.cos(angle) * size, y + Math.sin(angle) * size);
   }
+  ctx.fill();
+}
 
-  const farToNear = [...players].sort((a, b) => b[2] - a[2]);
-  let ballDrawn = false;
-  for (const [who, x, y] of farToNear) {
-    if (!ballDrawn && y < ball[1]) {
-      drawBall(ctx, ball[0], ball[1]);
-      ballDrawn = true;
-    }
-    const { number, team } = MATCH.players[who];
-    const hasBall = carrier !== null && carrier[0] === who;
-    drawFigure(ctx, x, y, number, KITS[team], hasBall);
+function drawEveryone(ctx, markers, ball, carrier) {
+  for (const marker of markers) {
+    drawFoot(ctx, marker);
   }
-  if (!ballDrawn) {
-    drawBall(ctx, ball[0], ball[1]);
+  const farToNear = [...markers].sort((a, b) => b.y - a.y);
+  for (const marker of farToNear) {
+    drawFigure(ctx, marker, carrier !== null && carrier[0] === marker.who);
   }
+  drawBall(ctx, ball[0], ball[1]);
 }

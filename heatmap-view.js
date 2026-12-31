@@ -40,7 +40,7 @@ function emptyGrid() {
 }
 
 function heatColor(share) {
-  const hue = 52 - 52 * share;
+  const hue = 58 - 34 * share;
   const strength = 0.1 + 0.8 * share;
   return "hsla(" + hue + ", 95%, 50%, " + strength + ")";
 }
@@ -61,10 +61,10 @@ function drawHeatmap(ctx, grid) {
   }
 }
 
-function drawNameTag(ctx, player) {
-  const name = MATCH.players[player[0]].name;
-  const x = cameraX(player[1], player[2], DISC_HEIGHT);
-  const y = cameraY(player[2], DISC_HEIGHT) - 34;
+function drawNameTag(ctx, marker) {
+  const name = MATCH.players[marker.who].name;
+  const x = marker.discX;
+  const y = marker.discY - marker.radius - 20;
   ctx.font = "700 18px 'Sofia Sans Condensed', 'Arial Narrow', sans-serif";
   const width = ctx.measureText(name).width + 16;
   ctx.fillStyle = "#15181a";
@@ -75,15 +75,13 @@ function drawNameTag(ctx, player) {
   ctx.fillText(name, x, y + 1);
 }
 
-function playerAt(players, screenX, screenY) {
+function playerAt(markers, screenX, screenY) {
   let found = null;
   let shortest = 26;
-  for (const player of players) {
-    const x = cameraX(player[1], player[2], DISC_HEIGHT);
-    const y = cameraY(player[2], DISC_HEIGHT);
-    const distance = metersBetween(x, y, screenX, screenY);
+  for (const marker of markers) {
+    const distance = metersBetween(marker.discX, marker.discY, screenX, screenY);
     if (distance < shortest) {
-      found = player[0];
+      found = marker.who;
       shortest = distance;
     }
   }

@@ -38,6 +38,14 @@
                 <span id="pressing"></span>
             </div>
 
+            <div id="goal-banner" class="goal-banner" role="status">
+                <div class="goal-word">Goal!</div>
+                <div class="goal-names">
+                    <div id="goal-team"></div>
+                    <div id="goal-scorer"></div>
+                </div>
+            </div>
+
             <div class="controls">
                 <button id="play" aria-label="Pause">
                     <svg class="pause-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2h4v16H4zM12 2h4v16h-4z" fill="currentColor"/></svg>
@@ -54,8 +62,12 @@
             </div>
 
             <div class="pressing">
-                <h2>Ball won back within 5 seconds, so far</h2>
-                <div><span>Köln</span><strong id="home-pressing"></strong><span>Bayern</span><strong id="away-pressing"></strong></div>
+                <details>
+                    <summary aria-label="What is the Pressure Score?"><h2>Pressure Score</h2><span class="info" aria-hidden="true">?</span></summary>
+                    <p>How often a team wins the ball back within 5 seconds of losing it. It covers the match so far. Until a team has lost the ball 10 times, you see the count, such as 2 of 6.</p>
+                </details>
+                <div>Köln <strong id="home-pressing"></strong></div>
+                <div>Bayern <strong id="away-pressing"></strong></div>
             </div>
 
             <div class="stats">
@@ -64,11 +76,12 @@
                     <button id="shape-button" aria-pressed="false">Shape</button>
                     <button id="space-button" aria-pressed="false">Space</button>
                 </div>
-                <table>
-                    <tr><td></td><th scope="col">Spread</th><th scope="col">Length</th><th scope="col">Width</th><th scope="col">Space</th></tr>
-                    <tr><th scope="row">Köln</th><td id="home-spread"></td><td id="home-length"></td><td id="home-width"></td><td id="home-space"></td></tr>
-                    <tr><th scope="row">Bayern</th><td id="away-spread"></td><td id="away-length"></td><td id="away-width"></td><td id="away-space"></td></tr>
-                </table>
+                <div class="space">
+                    <div>Köln <strong id="home-space"></strong></div>
+                    <span>Space</span>
+                    <div><strong id="away-space"></strong> Bayern</div>
+                </div>
+                <div class="space-track"><div id="space-bar"></div></div>
             </div>
 
             <div class="heatmap">
@@ -83,11 +96,13 @@
         <script src="pitch.js"></script>
         <script src="match-data.js"></script>
         <script src="players.js"></script>
-        <script src="figures.js"></script>
         <script src="goals.js"></script>
         <script src="pressure.js"></script>
+        <script src="markers.js"></script>
+        <script src="figures.js"></script>
         <script src="pressure-view.js"></script>
         <script src="shape.js"></script>
+        <script src="outline.js"></script>
         <script src="shape-view.js"></script>
         <script src="space.js"></script>
         <script src="space-view.js"></script>
@@ -111,7 +126,7 @@
         const heatmapOff = document.getElementById("heatmap-off");
         let heatmapPlayer = null;
         let heatmapTrack = [];
-        let shownPlayers = [];
+        let shownMarkers = [];
 
         const stadium = document.createElement("canvas");
         stadium.width = canvas.width;
@@ -124,9 +139,12 @@
         const lastFrame = MATCH.frames.length - 1;
         const losses = findLosses(MATCH.frames);
         slider.max = lastFrame;
-        addTimelineMarks(document.getElementById("marks"), lastFrame);
+        const marks = document.getElementById("marks");
+        addTimelineMarks(marks, lastFrame);
+        new ResizeObserver(() => arrangeGoalLabels(marks)).observe(marks);
+        document.fonts.ready.then(() => arrangeGoalLabels(marks));
 
-        function drawFrame(number) {
+        function drawFrame(number, passed = Infinity) {
             const index = Math.floor(number);
             const amount = number - index;
             const frame = MATCH.frames[index];
@@ -143,6 +161,9 @@
             if (heatmapPlayer !== null) {
                 drawHeatmap(ctx, countVisits(spotsSoFar(heatmapTrack, index, frame.period), emptyGrid()));
             }
+            if (spaceOnPitch || heatmapPlayer !== null) {
+                drawLines(ctx);
+            }
             if (shapeOnPitch) {
                 drawShape(ctx, players, "home");
                 drawShape(ctx, players, "away");
@@ -150,15 +171,14 @@
             if (carrier !== null) {
                 drawPressureZone(ctx, carrier);
             }
-            drawEveryone(ctx, players, ball, carrier);
-            const tagged = players.find(player => player[0] === heatmapPlayer);
+            shownMarkers = easeMarkers(placeMarkers(players, ball), shownMarkers, passed);
+            drawEveryone(ctx, shownMarkers, ball, carrier);
+            const tagged = shownMarkers.find(marker => marker.who === heatmapPlayer);
             if (tagged !== undefined) {
                 drawNameTag(ctx, tagged);
             }
-            shownPlayers = players;
 
             showPressure(frame, carrier, players);
-            showShape(players);
             showSpace(players);
             showPressing(losses, index);
             showHeatmapText(heatmapPlayer, frame.period);
@@ -214,8 +234,13 @@
             const passed = Math.min((time - lastTime) / 1000, 0.1);
             lastTime = time;
             if (playing) {
+                const before = current;
                 current = Math.min(current + passed * MATCH.framesPerSecond, lastFrame);
-                drawFrame(current);
+                drawFrame(current, passed);
+                const goal = goalBetween(before, current);
+                if (goal !== undefined) {
+                    showGoal(goal);
+                }
                 if (current === lastFrame) {
                     setPlaying(false);
                 }
@@ -260,7 +285,7 @@
 
         function playerUnderMouse(event) {
             const scale = SCREEN_WIDTH / canvas.clientWidth;
-            return playerAt(shownPlayers, event.offsetX * scale, event.offsetY * scale);
+            return playerAt(shownMarkers, event.offsetX * scale, event.offsetY * scale);
         }
 
         canvas.addEventListener("click", function (event) {
@@ -283,6 +308,7 @@
 
         slider.addEventListener("input", function () {
             current = Number(slider.value);
+            hideGoal();
             drawFrame(current);
         });
 
