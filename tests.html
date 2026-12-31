@@ -19,5 +19,14 @@
         <script src="pressing.js"></script>
         <script src="pressing-view.js"></script>
         <script src="tests.js"></script>
+        <script>
+        for (const result of results) {
+            const line = document.createElement("li");
+            line.className = result.passed ? "pass" : "fail";
+            line.textContent = result.text;
+            document.getElementById("results").append(line);
+        }
+        document.getElementById("summary").textContent = summary();
+        </script>
     </body>
 </html>

@@ -1,16 +1,18 @@
 const MATCH = { players: [{ team: "home" }, { team: "away" }, { team: "home" }] };
-const results = document.getElementById("results");
-let failed = 0;
+const results = [];
 
 function check(name, actual, expected) {
   const passed = JSON.stringify(actual) === JSON.stringify(expected);
-  const line = document.createElement("li");
-  line.className = passed ? "pass" : "fail";
-  line.textContent = passed ? "Pass: " + name : "Fail: " + name + ". Expected " + JSON.stringify(expected) + " but got " + JSON.stringify(actual);
-  results.append(line);
-  if (!passed) {
-    failed = failed + 1;
+  const problem = ". Expected " + JSON.stringify(expected) + " but got " + JSON.stringify(actual);
+  results.push({ passed: passed, text: passed ? "Pass: " + name : "Fail: " + name + problem });
+}
+
+function summary() {
+  const failed = results.filter(result => !result.passed).length;
+  if (failed === 0) {
+    return "All " + results.length + " tests passed";
   }
+  return failed + " of " + results.length + " tests failed";
 }
 
 check("(10, 5) to (13, 9) is 5 meters", metersBetween(10, 5, 13, 9), 5);
@@ -67,5 +69,3 @@ const oneLoss = [{ start: 100, team: "home", seconds: 1.2 }];
 check("a ball loss waits 5 seconds before it counts", [timesSoFar(oneLoss, "home", 112, 2.5), timesSoFar(oneLoss, "home", 113, 2.5)], [[], [1.2]]);
 check("no ball losses yet shows a dash", pressingText([]), "–");
 check("few ball losses show a count", pressingText([1.2, 8, 4.4]), "2 of 3");
-
-document.getElementById("summary").textContent = failed === 0 ? "All " + results.children.length + " tests passed" : failed + " of " + results.children.length + " tests failed";

@@ -1,5 +1,7 @@
 # Futbol Replay
 
+[![Tests](https://github.com/HectorH11/Futbol-Replay/actions/workflows/tests.yml/badge.svg)](https://github.com/HectorH11/Futbol-Replay/actions/workflows/tests.yml)
+
 **Live site:** https://hectorh11.github.io/Futbol-Replay/
 
 A web app I'm building from scratch to replay real soccer matches in the browser. It shows a full Bundesliga match in 3D, like it was filmed from a TV camera.
@@ -17,7 +19,7 @@ I am using JavaScript, HTML, CSS and Python to complete this project.
 
 Open the live site, or download this repo and open `index.html` in your browser. There is nothing to install.
 
-To run the tests, open `tests.html` in your browser.
+To run the tests, open `tests.html` in your browser. They also run on GitHub every time I push.
 
 ## Credits
 
