@@ -33,6 +33,11 @@
                 </div>
             </div>
 
+            <div class="pressure">
+                <span id="carrier"></span>
+                <span id="pressing"></span>
+            </div>
+
             <div class="controls">
                 <button id="play" aria-label="Pause">
                     <svg class="pause-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2h4v16H4zM12 2h4v16h-4z" fill="currentColor"/></svg>
@@ -54,6 +59,8 @@
         <script src="players.js"></script>
         <script src="figures.js"></script>
         <script src="goals.js"></script>
+        <script src="pressure.js"></script>
+        <script src="pressure-view.js"></script>
         <script>
         const canvas = document.getElementById("pitch");
         const ctx = canvas.getContext("2d");
@@ -84,9 +91,14 @@
             const players = movePlayers(frame.players, next.players, amount);
 
             const ball = [between(frame.ball[0], next.ball[0], amount), between(frame.ball[1], next.ball[1], amount)];
+            const carrier = findCarrier(frame, players, ball);
 
             ctx.drawImage(stadium, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-            drawEveryone(ctx, players, ball);
+            if (carrier !== null) {
+                drawPressureZone(ctx, carrier);
+            }
+            drawEveryone(ctx, players, ball, carrier);
+            showPressure(frame, carrier, players);
 
             slider.value = index;
             clock.textContent = clockText(frame);

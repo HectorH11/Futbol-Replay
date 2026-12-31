@@ -70,6 +70,26 @@ canvas {
   border-left: 2px solid #f4f5f0;
 }
 
+.pressure {
+  position: absolute;
+  top: 92px;
+  left: 32px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  box-sizing: border-box;
+  width: 351px;
+  padding: 8px 14px;
+  background: #15181a;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+#pressing {
+  color: #ffe14a;
+}
+
 .controls {
   display: flex;
   align-items: center;
@@ -227,6 +247,14 @@ canvas {
     left: 8px;
     height: 32px;
     font-size: 15px;
+  }
+
+  .pressure {
+    top: 44px;
+    left: 8px;
+    width: 222px;
+    padding: 4px 8px;
+    font-size: 14px;
   }
 
   .badge {

@@ -19,10 +19,14 @@ function drawShadow(ctx, x, y) {
   fillShape(ctx, onGrass, "rgba(14, 38, 16, 0.4)");
 }
 
-function drawFigure(ctx, x, y, number, kit) {
+function drawFigure(ctx, x, y, number, kit, hasBall) {
   const screenX = cameraX(x, y, DISC_HEIGHT);
   const screenY = cameraY(y, DISC_HEIGHT);
   const radius = ZOOM * DISC_RADIUS / cameraDistance(y, DISC_HEIGHT);
+
+  if (hasBall) {
+    fillCircle(ctx, screenX, screenY, radius * 1.35, "#ffe14a");
+  }
 
   ctx.strokeStyle = kit.pole;
   ctx.lineWidth = radius * 0.28;
@@ -53,7 +57,7 @@ function drawBall(ctx, x, y) {
   ctx.stroke();
 }
 
-function drawEveryone(ctx, players, ball) {
+function drawEveryone(ctx, players, ball, carrier) {
   for (const player of players) {
     drawShadow(ctx, player[1], player[2]);
   }
@@ -66,7 +70,8 @@ function drawEveryone(ctx, players, ball) {
       ballDrawn = true;
     }
     const { number, team } = MATCH.players[who];
-    drawFigure(ctx, x, y, number, KITS[team]);
+    const hasBall = carrier !== null && carrier[0] === who;
+    drawFigure(ctx, x, y, number, KITS[team], hasBall);
   }
   if (!ballDrawn) {
     drawBall(ctx, ball[0], ball[1]);
