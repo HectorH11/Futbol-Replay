@@ -42,6 +42,7 @@ def read_match_info(path):
                 "name": player.get("Shortname"),
                 "number": int(player.get("ShirtNumber")),
                 "team": side,
+                "goalkeeper": player.get("PlayingPosition") == "TW",
             })
     pitch = info.find("Environment")
     match["pitchLength"] = float(pitch.get("PitchX"))

@@ -52,6 +52,16 @@
                     <input id="slider" type="range" min="0" value="0" aria-label="Match time">
                 </div>
             </div>
+
+            <div class="shape">
+                <table>
+                    <caption>Team shape</caption>
+                    <tr><td></td><th scope="col">Spread</th><th scope="col">Length</th><th scope="col">Width</th></tr>
+                    <tr><th scope="row">Köln</th><td id="home-spread"></td><td id="home-length"></td><td id="home-width"></td></tr>
+                    <tr><th scope="row">Bayern</th><td id="away-spread"></td><td id="away-length"></td><td id="away-width"></td></tr>
+                </table>
+                <button id="shape-button">Show on pitch</button>
+            </div>
         </div>
         <script src="camera.js"></script>
         <script src="pitch.js"></script>
@@ -61,6 +71,8 @@
         <script src="goals.js"></script>
         <script src="pressure.js"></script>
         <script src="pressure-view.js"></script>
+        <script src="shape.js"></script>
+        <script src="shape-view.js"></script>
         <script>
         const canvas = document.getElementById("pitch");
         const ctx = canvas.getContext("2d");
@@ -70,6 +82,8 @@
         const half = document.getElementById("half");
         const homeScore = document.getElementById("home-score");
         const awayScore = document.getElementById("away-score");
+        const shapeButton = document.getElementById("shape-button");
+        let shapeOnPitch = false;
 
         const stadium = document.createElement("canvas");
         stadium.width = canvas.width;
@@ -94,11 +108,16 @@
             const carrier = findCarrier(frame, players, ball);
 
             ctx.drawImage(stadium, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+            if (shapeOnPitch) {
+                drawShape(ctx, players, "home");
+                drawShape(ctx, players, "away");
+            }
             if (carrier !== null) {
                 drawPressureZone(ctx, carrier);
             }
             drawEveryone(ctx, players, ball, carrier);
             showPressure(frame, carrier, players);
+            showShape(players);
 
             slider.value = index;
             clock.textContent = clockText(frame);
@@ -171,6 +190,12 @@
                 current = 0;
             }
             setPlaying(!playing);
+        });
+
+        shapeButton.addEventListener("click", function () {
+            shapeOnPitch = !shapeOnPitch;
+            shapeButton.textContent = shapeOnPitch ? "Hide on pitch" : "Show on pitch";
+            drawFrame(current);
         });
 
         slider.addEventListener("input", function () {

@@ -26,4 +26,13 @@ check("exactly 5 meters away counts", countPressure(carrier, [[1, 15, 5]]), 1);
 check("just over 5 meters away does not count", countPressure(carrier, [[1, 15.1, 5]]), 0);
 check("no opponents nearby gives 0", countPressure(carrier, [[1, 40, 20], [2, -30, 5]]), 0);
 
+const triangle = [[0, 10, 6], [1, 20, 0], [2, 30, -3]];
+check("the center of three players is their average spot", teamCenter(triangle), [20, 1]);
+check("length is the biggest x minus the smallest", teamLength(triangle), 20);
+check("width is the biggest y minus the smallest", teamWidth(triangle), 9);
+
+const cross = [[0, 3, 4], [1, -3, -4], [2, 6, 8], [3, -6, -8]];
+check("spread is the average distance from the center", teamSpread(cross), 7.5);
+check("one player alone has no spread", teamSpread([[0, 12, 7]]), 0);
+
 document.getElementById("summary").textContent = failed === 0 ? "All " + results.children.length + " tests passed" : failed + " of " + results.children.length + " tests failed";
